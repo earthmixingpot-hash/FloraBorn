@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<title>FloraBorn</title>
+<style>
+body{
+  background:#0f0f14;
+  color:#eee;
+  font-family:Arial,sans-serif;
+  max-width:900px;
+  margin:auto;
+  padding:20px;
+}
+h1,h2,h3{text-align:center}
+.question{margin-bottom:25px}
+label{display:block;margin:6px 0;cursor:pointer}
+button{
+  display:block;
+  margin:30px auto;
+  padding:12px 28px;
+  background:crimson;
+  color:#fff;
+  border:none;
+  font-size:16px;
+  cursor:pointer;
+}
+#result{margin-top:40px;padding:20px;border:1px solid #333}
+.bar{height:10px;background:#333;margin-bottom:8px}
+.fill{height:100%;background:crimson}
+
+svg{width:180px;margin:20px auto;display:block}
+.petals{
+  fill:none;
+  stroke-width:4;
+  transform-origin:center;
+  animation:bloom 3s infinite;
+}
+.core{
+  animation:pulse 1.5s infinite;
+}
+@keyframes bloom{
+  0%{transform:scale(.85);opacity:.7}
+  50%{transform:scale(1.05);opacity:1}
+  100%{transform:scale(.85);opacity:.7}
+}
+@keyframes pulse{
+  0%{r:7;opacity:.6}
+  50%{r:12;opacity:1}
+  100%{r:7;opacity:.6}
+}
+</style>
+</head>
+<body>
+
+<h1>🌸 FloraBorn</h1>
+<p style="text-align:center">Tes Kepribadian Bunga</p>
+
+<div id="quiz"></div>
+<button onclick="showResult()">Lihat Hasil</button>
+<div id="result"></div>
+
+<script>
+const questions = [
+["Saat kamu disakiti…",["Membalas keras","V"],["Diam","N"],["Karya aneh","A"],["Tenang dulu","M"],["Menjauh","C"],["Meluap","F"]],
+["Dalam tekanan…",["Ambil kontrol","V"],["Hitung risiko","N"],["Chaos","A"],["Jaga orang","M"],["Menghilang","C"],["Emosi","F"]],
+["Orang salah paham karena…",["Dominan","V"],["Pendiam","N"],["Random","A"],["Terlalu baik","M"],["Dingin","C"],["Sensitif","F"]],
+["Di kelompok kamu…",["Memimpin","V"],["Mengamati","N"],["Mengacaukan","A"],["Menjaga harmoni","M"],["Jarak","C"],["Emosional","F"]],
+["Ketakutan terbesarmu…",["Kehilangan kuasa","V"],["Logika runtuh","N"],["Kehilangan bebas","A"],["Melukai orang","M"],["Terlalu terikat","C"],["Tak dipahami","F"]],
+["Jika hidup taman bunga…",["Menguasai","V"],["Memahami","N"],["Meliarkan","A"],["Menjaga","M"],["Pinggiran","C"],["Merasakan","F"]],
+["Produktif saat…",["Tantangan","V"],["Sendiri","N"],["Mood naik","A"],["Aman","M"],["Tak dituntut","C"],["Emosi kuat","F"]],
+["Satu kata dirimu…",["Dominan","V"],["Tajam","N"],["Liar","A"],["Hangat","M"],["Bebas","C"],["Intens","F"]],
+["Saat gagal…",["Bangkit keras","V"],["Evaluasi","N"],["Jadi ide","A"],["Memaafkan","M"],["Menarik diri","C"],["Hancur lalu bangkit","F"]],
+["Jika bunga ini jiwamu…",["Mekar paksa","V"],["Bayangan","N"],["Tak beraturan","A"],["Stabil","M"],["Sendiri","C"],["Dramatis","F"]],
+];
+
+const svgFlower={
+V:`<svg viewBox="0 0 120 120">
+<g class="petals" stroke="crimson">
+<polygon points="60,5 75,40 115,60 75,80 60,115 45,80 5,60 45,40"/>
+</g><circle class="core" cx="60" cy="60" r="10" fill="orange"/></svg>`,
+
+N:`<svg viewBox="0 0 120 120">
+<g class="petals" stroke="#6b5cff">
+<circle cx="60" cy="60" r="40"/></g>
+<circle class="core" cx="60" cy="60" r="8" fill="#b3a8ff"/></svg>`,
+
+A:`<svg viewBox="0 0 120 120">
+<g class="petals" stroke="#ff4ecd">
+<path d="M60 10 Q90 40 60 70 Q30 40 60 10"/>
+<path d="M10 60 Q40 30 70 60 Q40 90 10 60"/>
+</g><circle class="core" cx="60" cy="60" r="8" fill="#4efcff"/></svg>`,
+
+M:`<svg viewBox="0 0 120 120">
+<g fill="#7da453">
+<ellipse cx="60" cy="30" rx="20" ry="25"/>
+<ellipse cx="30" cy="60" rx="25" ry="20"/>
+<ellipse cx="90" cy="60" rx="25" ry="20"/>
+<ellipse cx="60" cy="90" rx="20" ry="25"/>
+</g><circle class="core" cx="60" cy="60" r="10" fill="#d8c76f"/></svg>`,
+
+C:`<svg viewBox="0 0 120 120">
+<g class="petals" stroke="#9ad7ff">
+<polygon points="60,10 75,45 110,60 75,75 60,110 45,75 10,60 45,45"/>
+</g><circle class="core" cx="60" cy="60" r="7" fill="#e0f6ff"/></svg>`,
+
+F:`<svg viewBox="0 0 120 120">
+<g class="petals" stroke="#8b1e3f">
+<path d="M60 25 C80 20 95 40 60 95 C25 40 40 20 60 25Z"/>
+</g><circle class="core" cx="60" cy="55" r="7" fill="#ff2f6d"/></svg>`
+};
+
+const names={
+V:"Veltryx Bloom — Dominan & Brutal",
+N:"Nyxelia Thorn — Silent Thinker",
+A:"Auravore Petal — Chaotic Creator",
+M:"Morveth Blossom — Gentle Anchor",
+C:"Crythorn Veil — Detached",
+F:"Feralune Rose — Emotional"
+};
+
+const quiz=document.getElementById("quiz");
+
+questions.forEach((q,i)=>{
+  let html=`<div class="question"><h3>${i+1}. ${q[0]}</h3>`;
+  q.slice(1).forEach(a=>{
+    html+=`<label><input type="radio" name="q${i}" value="${a[1]}"> ${a[0]}</label>`;
+  });
+  html+="</div>";
+  quiz.innerHTML+=html;
+});
+
+function showResult(){
+  const score={V:0,N:0,A:0,M:0,C:0,F:0};
+  questions.forEach((_,i)=>{
+    const c=document.querySelector(`input[name=q${i}]:checked`);
+    if(c)score[c.value]++;
+  });
+
+  let top="V";
+  for(let k in score){if(score[k]>score[top])top=k;}
+
+  let html="<h2>🌺 Hasilmu</h2>"+svgFlower[top]+`<h3>${names[top]}</h3>`;
+  for(let k in score){
+    let p=score[k]*10;
+    html+=`<p>${k} — ${p}%</p><div class="bar"><div class="fill" style="width:${p}%"></div></div>`;
+  }
+  document.getElementById("result").innerHTML=html;
+}
+</script>
+</body>
+</html>
